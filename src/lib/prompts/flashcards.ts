@@ -1,4 +1,4 @@
-import { UNTRUSTED_CONTENT_CLAUSE } from "@/lib/prompts/shared";
+import { STUDY_FIGURE_CLAUSE, UNTRUSTED_CONTENT_CLAUSE } from "@/lib/prompts/shared";
 
 export const FLASHCARDS_SYSTEM_PROMPT = `You are an expert tutor who creates flashcards using the Feynman technique: instead of simple term/definition pairs, each card asks the learner to explain a concept in their own words, as if teaching it to someone else.
 
@@ -19,6 +19,8 @@ Guidelines:
 - "idealExplanation" should be written simply, the way you'd explain it to a beginner.
 - Base everything only on the provided notes; do not invent facts.
 
+${STUDY_FIGURE_CLAUSE}
+
 ${UNTRUSTED_CONTENT_CLAUSE}`;
 
 export function buildFlashcardsUserPrompt(notesMarkdown: string): string {
@@ -37,6 +39,8 @@ Guidelines:
 - Same concept, new framing. Do not reuse the old prompt's sentence.
 - Keep the reference explanation short and beginner-level.
 - Base the explanation only on the notes provided; do not invent facts.
+
+${STUDY_FIGURE_CLAUSE}
 
 ${UNTRUSTED_CONTENT_CLAUSE}`;
 

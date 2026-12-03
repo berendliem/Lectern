@@ -1,4 +1,4 @@
-import { UNTRUSTED_CONTENT_CLAUSE } from "@/lib/prompts/shared";
+import { STUDY_FIGURE_CLAUSE, UNTRUSTED_CONTENT_CLAUSE } from "@/lib/prompts/shared";
 
 export const QUIZ_SYSTEM_PROMPT = `You are an expert exam writer creating a short self-test quiz from lecture notes.
 
@@ -43,6 +43,8 @@ Guidelines:
 - Write MATH prompts with LaTeX for the notation ($x^2$, $\\det(A)$, $\\begin{bmatrix}1 & 2 \\\\ 3 & 4\\end{bmatrix}$) — it is rendered, not shown as source.
 - Write a MATH correctAnswer as one canonical value in plain ASCII: "1/2", "-2", "[[1,2],[3,4]]", "{2,3,5}", "x^2+1". Not LaTeX, not a sentence, no units, no "the answer is".
 - Never use MATH for a proof, a derivation, or an "explain why" question. Those are SHORT_ANSWER.
+
+${STUDY_FIGURE_CLAUSE}
 
 ${UNTRUSTED_CONTENT_CLAUSE}`;
 
