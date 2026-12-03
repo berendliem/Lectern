@@ -131,10 +131,14 @@ test("ticks step by 1, 2 or 5 times a power of ten", () => {
   assert.deepEqual(ticks(0, 1).length, 6);
 });
 
-test("a window too narrow for its own numbers still gets a bounded set of ticks", () => {
-  for (const [lo, hi] of [[999, 999.0000000000001], [1e15, 1e15 + 0.01], [0, 1e-13], [1, 1.0000000000000002]]) {
-    assert.ok(ticks(lo, hi).length <= 13, `${lo}..${hi}`);
+test("a window too narrow for its own numbers gets no ticks rather than repeated labels", () => {
+  for (const [lo, hi] of [[999, 999.0000000000001], [1e15, 1e15 + 0.01], [0, 1e-13], [1, 1.0000000000000002], [1000, 1000.001]]) {
+    const labels = ticks(lo, hi).map((t) => Number(t.toPrecision(6)));
+    assert.ok(labels.length <= 13, `${lo}..${hi}`);
+    assert.equal(new Set(labels).size, labels.length, `${lo}..${hi}: ${labels}`);
   }
+  assert.deepEqual(ticks(999, 999.0000000000001), []);
+  assert.equal(ticks(0, 1e-13).length, 6);
   assert.deepEqual(ticks(2, 2), []);
   assert.ok(parsePlot("y = x\nx from 0 to 0.0000000000001"));
 });
@@ -142,4 +146,28 @@ test("a window too narrow for its own numbers still gets a bounded set of ticks"
 test("a comment cannot carry text into the curve's label", () => {
   assert.equal(parsePlot("y = x # the answer is B"), null);
   assert.equal(parsePlot('y = x + 0 * "1"'), null);
+});
+
+test("a second range for the same axis drops the figure", () => {
+  assert.equal(parsePlot("y = x\nx from 0 to 1\nx from 0 to 2"), null);
+  assert.ok(parsePlot("y = x\nx from 0 to 1\ny from 0 to 2"));
+});
+
+test("a curve defined only between coarse samples is still drawn", () => {
+  assert.ok(parsePlot("y = sqrt(0.01 - (x - 0.2)^2)"));
+});
+
+test("a flat curve far from zero still gets a window with height", () => {
+  for (const expression of ["10^16", "6.022*10^23", "10^17 + 0*x"]) {
+    const [lo, hi] = fitY(parsePlot(`y = ${expression}`)!);
+    assert.ok(hi > lo, `${expression}: ${lo}..${hi}`);
+  }
+});
+
+test("a flat curve far from zero keeps ticks that label its value", () => {
+  for (const expression of ["1000", "10^5", "10^7", "6.022*10^23"]) {
+    const [lo, hi] = fitY(parsePlot(`y = ${expression}`)!);
+    assert.ok(ticks(lo, hi).length > 0, expression);
+  }
+  assert.ok(ticks(950000, 950030).length > 0);
 });

@@ -122,6 +122,8 @@ export function parsePlot(raw: unknown): Plot | null {
   const plot: Plot = { curves: [], points: [], vectors: [], x: [-5, 5], y: null, slider: null };
   const expressions: string[] = [];
 
+  const axes = new Set<string>();
+
   for (const line of lines) {
     const ranged = RANGE.exec(line);
     const pair = PAIR.exec(line);
@@ -129,7 +131,9 @@ export function parsePlot(raw: unknown): Plot | null {
     const curve = CURVE.exec(line);
     if (ranged) {
       const value = range(ranged[2], ranged[3]);
-      if (!value) return null;
+      // A second range for the same axis is two answers to one question.
+      if (!value || axes.has(ranged[1])) return null;
+      axes.add(ranged[1]);
       plot[ranged[1] as "x" | "y"] = value;
     } else if (pair) {
       const at = [number(pair[2]), number(pair[3])];
@@ -157,11 +161,10 @@ export function parsePlot(raw: unknown): Plot | null {
     const at = curveAt(node.compile(), slider);
     // sqrt(x) over negative x has no value anywhere in view: nothing to draw.
     // Checked at the slider's ends too: y = x^2/a has none at a = 0 alone.
-    const [x0, x1] = plot.x;
-    const anyValue = sliderPositions(plot).some((s) =>
-      Array.from({ length: 21 }, (_, i) => at(x0 + ((x1 - x0) * i) / 20, s)).some(Number.isFinite)
-    );
-    if (!anyValue) return null;
+    // At the drawing's own samples, so a curve defined only between coarser
+    // samples is not judged empty.
+    const xs = sampleXs(plot.x);
+    if (!sliderPositions(plot).some((s) => xs.some((x) => Number.isFinite(at(x, s))))) return null;
     plot.curves.push({ label: `y = ${expression}`, at });
   }
 
@@ -173,7 +176,7 @@ function sliderPositions(plot: Plot): number[] {
   return plot.slider ? [plot.slider.min, (plot.slider.min + plot.slider.max) / 2, plot.slider.max] : [0];
 }
 
-/** Sample positions across the x range, shared by the fit and the drawing. */
+/** Sample positions across the x range, shared by the parse, the fit and the drawing. */
 function sampleXs([x0, x1]: [number, number]): number[] {
   return Array.from({ length: SAMPLES }, (_, i) => x0 + ((x1 - x0) * i) / (SAMPLES - 1));
 }
@@ -201,7 +204,13 @@ export function fitY(plot: Plot): [number, number] {
   const lo = Math.min(values[Math.floor(values.length * 0.02)] ?? Infinity, ...marks);
   const hi = Math.max(values[Math.ceil(values.length * 0.98) - 1] ?? -Infinity, ...marks);
   if (!Number.isFinite(hi - lo)) return [-5, 5];
-  if (hi - lo < 1e-9) return [lo - 1, hi + 1];
+  // Padded relative to the value: past about 1e16, adding 1 changes nothing
+  // and a zero-height window puts NaN into every coordinate. Wide enough that
+  // the ticks can still label the value at six significant digits.
+  if (hi - lo < 1e-9) {
+    const pad = Math.max(1, Math.abs(lo) * 1e-3);
+    return [lo - pad, hi + pad];
+  }
   const pad = (hi - lo) * 0.08;
   return [lo - pad, hi + pad];
 }
@@ -241,12 +250,16 @@ function isAsymptote(curve: Curve, s: number, [xa, ya]: [number, number], [xb, y
  * Tick positions at 1, 2 or 5 times a power of ten, about five to ten of them.
  * Counted rather than stepped: in a window narrower than the float spacing of
  * its values (x from 999 to 999.0000000000001), adding the step to a tick
- * leaves it where it was and the loop would never end.
+ * leaves it where it was and the loop would never end. A window too narrow for
+ * a label's six significant digits to tell two ticks apart gets none.
  */
 export function ticks(lo: number, hi: number): number[] {
   const raw = (hi - lo) / 6;
   const power = 10 ** Math.floor(Math.log10(raw));
   const step = ([1, 2, 5].find((m) => m * power >= raw) ?? 10) * power;
+  // The smallest difference six significant digits show at this magnitude.
+  const resolution = 10 ** (Math.floor(Math.log10(Math.max(Math.abs(lo), Math.abs(hi)))) - 5);
+  if (!(step >= resolution)) return [];
   const first = Math.ceil(lo / step);
   const count = Math.floor(hi / step) - first + 1;
   if (!(count > 0 && count <= 13)) return [];
