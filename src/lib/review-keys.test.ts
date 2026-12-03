@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sessionKey } from "./review-keys.ts";
+import { keyInputFromEvent, sessionKey } from "./review-keys.ts";
 
 const free = { metaKey: false, ctrlKey: false, inField: false, onButton: false };
 
@@ -48,4 +48,18 @@ test("arrow keys step through a deck, except while typing", () => {
   assert.deepEqual(sessionKey({ ...free, key: "ArrowRight", onButton: true }), { type: "next" });
   assert.equal(sessionKey({ ...free, key: "ArrowRight", inField: true }), null);
   assert.equal(sessionKey({ ...free, key: "ArrowUp" }), null);
+});
+
+test("a focused slider keeps the arrows and lets space, enter and digits through", () => {
+  const onSlider = (key: string) =>
+    sessionKey(
+      keyInputFromEvent({ key, metaKey: false, ctrlKey: false, repeat: false, target: { tagName: "INPUT", type: "range" } } as unknown as KeyboardEvent)
+    );
+  assert.equal(onSlider("ArrowRight"), null);
+  assert.equal(onSlider("ArrowLeft"), null);
+  assert.deepEqual(onSlider(" "), { type: "space" });
+  assert.deepEqual(onSlider("Enter"), { type: "enter" });
+  assert.deepEqual(onSlider("2"), { type: "digit", n: 2 });
+  const inText = keyInputFromEvent({ key: " ", target: { tagName: "INPUT", type: "text" } } as unknown as KeyboardEvent);
+  assert.equal(inText.inField, true);
 });

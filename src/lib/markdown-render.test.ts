@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import Loadable from "next/dist/shared/lib/loadable.shared-runtime";
 import { Markdown } from "@/components/Markdown";
 import { PlotFigure } from "@/components/PlotFigure";
 
@@ -46,9 +47,14 @@ test("without figures, a plot fence is shown as code", () => {
   assert.match(html, /<pre><code class="language-plot">/);
 });
 
-test("with figures, plot and mermaid fences are not shown as code, and other code still is", () => {
+test("with figures, a plot fence draws its graph, a mermaid fence is not code, and other code still is", async () => {
+  // Outside a Next server, next/dynamic is Next's loadable shim: once its
+  // imports are preloaded, a static render draws the graph in place.
+  await Loadable.preloadAll();
   const figures = (markdown: string) => renderToStaticMarkup(Markdown({ children: markdown, figures: true }));
-  assert.doesNotMatch(figures("```plot\ny = x^2\n```"), /<pre>/);
+  const plot = figures("```plot\ny = x^2\n```");
+  assert.doesNotMatch(plot, /<pre>/);
+  assert.match(plot, /<svg[^>]*aria-label="Graph of y = x\^2, x from -5 to 5"/);
   assert.doesNotMatch(figures("```mermaid\nflowchart TD\n  A --> B\n```"), /<pre>/);
   assert.match(figures("```python\nprint(1)\n```"), /<pre><code class="language-python">/);
 });

@@ -30,7 +30,8 @@ const tickLabel = (value: number) => String(Number(value.toPrecision(6)));
 export function PlotFigure({ source }: { source: string }) {
   const plot = useMemo(() => parsePlot(source), [source]);
   if (!plot) return <p className="my-3 text-[12px] text-muted-2">This graph couldn&apos;t be drawn.</p>;
-  // Keyed, so the slider starts over when the card changes.
+  // Keyed, so the slider starts over when the figure changes. Two cards with
+  // the same figure are told apart by the key their render site gives the card.
   return <Graph key={source} plot={plot} />;
 }
 
@@ -65,7 +66,8 @@ function Graph({ plot }: { plot: Plot }) {
           <clipPath id={`${id}-frame`}>
             <rect x={PAD} y={PAD} width={WIDTH - 2 * PAD} height={HEIGHT - 2 * PAD} />
           </clipPath>
-          <marker id={`${id}-head`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          {/* A marker inherits its colour from here, not from the line using it. */}
+          <marker id={`${id}-head`} className="text-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
           </marker>
         </defs>
@@ -164,9 +166,6 @@ function Graph({ plot }: { plot: Plot }) {
             step={(plot.slider.max - plot.slider.min) / 100}
             value={s}
             onChange={(e) => setS(Number(e.target.value))}
-            // Let go of focus once dragged: a focused input keeps Space, Enter,
-            // digits and the arrows from reaching the deck's and quiz's shortcuts.
-            onPointerUp={(e) => e.currentTarget.blur()}
             className="flex-1 accent-brand"
           />
         </label>

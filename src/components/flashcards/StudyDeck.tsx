@@ -94,7 +94,8 @@ export function StudyDeck({ flashcards }: { flashcards: FlashcardListItem[] }) {
         >
           {flipped ? "Reference explanation" : "Prompt"}
         </span>
-        <div className="text-lg text-ink [&_p]:m-0">
+        {/* Keyed by card, so a graph two cards share starts over on the next one. */}
+        <div key={card.id} className="text-lg text-ink [&_p]:m-0">
           <Markdown figures>{flipped ? card.idealExplanation : card.prompt}</Markdown>
         </div>
       </div>
