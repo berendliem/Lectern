@@ -52,7 +52,7 @@ export function FlashcardFlip({
       </p>
       {/* Markdown, like the quiz: a card on a maths lecture carries LaTeX. */}
       <div className="text-lg text-ink [&_p]:m-0">
-        <Markdown>{flipped ? idealExplanation : prompt}</Markdown>
+        <Markdown figures>{flipped ? idealExplanation : prompt}</Markdown>
       </div>
 
       {!flipped && (

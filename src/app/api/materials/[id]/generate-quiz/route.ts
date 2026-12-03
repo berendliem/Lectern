@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { jsonError } from "@/lib/api-utils";
 import { callLLMJSON } from "@/lib/llm";
 import { QUIZ_SYSTEM_PROMPT, buildQuizUserPrompt } from "@/lib/prompts/quiz";
-import { quizResponseSchema } from "@/lib/validation";
+import { generatedQuizSchema } from "@/lib/figures";
 import { assertSingleParent } from "@/lib/cards";
 
 const MAX_PROMPT_CHARS = 24_000;
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       systemPrompt: QUIZ_SYSTEM_PROMPT,
       userPrompt: buildQuizUserPrompt(material.text.slice(0, MAX_PROMPT_CHARS)),
     });
-    const parsed = await quizResponseSchema.parseAsync(raw);
+    const parsed = await generatedQuizSchema.parseAsync(raw);
 
     // One transaction, so a failed write cannot leave the material with its old
     // questions deleted and nothing in their place. The ifEmpty check runs again

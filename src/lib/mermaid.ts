@@ -37,6 +37,13 @@ const STATEMENT = /(^|;)\s*(style|classDef|linkStyle|click|links?|details|proper
  */
 const KATEX = /\$\$/;
 
+/**
+ * Flowchart node data, `A@{ shape: imageSquare, img: "https://…" }`, draws an
+ * `<image>` whose href is whatever the model wrote — the `properties` sink
+ * again, without the keyword. Only the CSP's img-src stands behind it.
+ */
+const NODE_DATA = /@\s*\{/;
+
 /** Invisible format characters, such as a zero-width space ahead of a keyword, slip past STATEMENT's anchor. */
 const FORMAT_CHARACTER = /\p{Cf}/u;
 
@@ -53,7 +60,7 @@ export function cleanMermaid(raw: unknown): string | null {
   if (!DIAGRAM_TYPES.test(unfenced)) return null;
   if (DIRECTIVE.test(unfenced)) return null;
   if (STATEMENT.test(unfenced)) return null;
-  if (KATEX.test(unfenced) || FORMAT_CHARACTER.test(unfenced)) return null;
+  if (KATEX.test(unfenced) || NODE_DATA.test(unfenced) || FORMAT_CHARACTER.test(unfenced)) return null;
   if (unfenced.length > MAX_LENGTH) return null;
   return unfenced;
 }

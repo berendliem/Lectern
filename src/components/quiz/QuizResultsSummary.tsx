@@ -55,7 +55,7 @@ export function QuizResultsSummary({ results, onRestart }: { results: Result[]; 
           .map((r) => (
             <li key={r.id} className="rounded-lg border border-red-200 bg-red-50 p-3 [&_p]:m-0">
               <div className="text-sm font-medium text-ink">
-                <Markdown>{blankCloze(r.prompt)}</Markdown>
+                <Markdown figures>{blankCloze(r.prompt)}</Markdown>
               </div>
               <p className="mt-0.5 text-[13px] text-muted-2">
                 Still unmastered after {r.attempt} {r.attempt === 1 ? "try" : "tries"} — last score {r.score}/100.
@@ -74,7 +74,7 @@ export function QuizResultsSummary({ results, onRestart }: { results: Result[]; 
               </div>
               {r.explanation && (
                 <div className="mt-1 text-sm text-muted">
-                  <Markdown>{r.explanation}</Markdown>
+                  <Markdown figures>{r.explanation}</Markdown>
                 </div>
               )}
             </li>

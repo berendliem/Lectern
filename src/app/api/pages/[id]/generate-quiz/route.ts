@@ -5,7 +5,7 @@ import { jsonError, markStageFailed } from "@/lib/api-utils";
 import { assertSingleParent } from "@/lib/cards";
 import { callLLMJSON } from "@/lib/llm";
 import { QUIZ_SYSTEM_PROMPT, buildQuizUserPrompt, buildMissesQuizUserPrompt } from "@/lib/prompts/quiz";
-import { quizResponseSchema } from "@/lib/validation";
+import { generatedQuizSchema } from "@/lib/figures";
 
 /**
  * The questions this page has been answered wrongly on, most recent first, one
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         ? buildMissesQuizUserPrompt(page.notes.markdown, misses)
         : buildQuizUserPrompt(page.notes.markdown),
     });
-    const parsed = await quizResponseSchema.parseAsync(raw);
+    const parsed = await generatedQuizSchema.parseAsync(raw);
 
     if (!drillMisses) await db.quizQuestion.deleteMany({ where: { pageId: id } });
     await db.quizQuestion.createMany({

@@ -77,3 +77,9 @@ test("cleanMermaid rejects accessibility text, KaTeX, and invisible format chara
   // A zero-width space ahead of a keyword slips past the statement anchor.
   assert.equal(cleanMermaid('flowchart TD\n  A --> B\n\u200Bclick A "https://attacker.example"'), null);
 });
+
+test("cleanMermaid rejects flowchart node data, which can set an image href", () => {
+  assert.equal(cleanMermaid('flowchart TD\n  A@{ shape: imageSquare, img: "https://example.com/b.png", label: "x" }'), null);
+  assert.equal(cleanMermaid("flowchart TD\n  A @ { shape: rect }"), null);
+  assert.ok(cleanMermaid("flowchart TD\n  A[Email me at x@y] --> B"));
+});
