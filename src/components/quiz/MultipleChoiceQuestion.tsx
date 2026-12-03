@@ -44,7 +44,7 @@ export function MultipleChoiceQuestion({
   return (
     <div className="flex flex-col gap-3">
       <div className="text-lg text-ink">
-        <Markdown>{prompt}</Markdown>
+        <Markdown figures>{prompt}</Markdown>
       </div>
       <div className="flex flex-col gap-2">
         {options.map((option, i) => (

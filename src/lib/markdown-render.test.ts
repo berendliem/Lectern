@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Markdown } from "@/components/Markdown";
+import { PlotFigure } from "@/components/PlotFigure";
 
 const render = (markdown: string) => renderToStaticMarkup(createElement(Markdown, null, markdown));
 
@@ -38,4 +39,31 @@ test("a dollar amount inside fenced code is left exactly as written", () => {
   const html = render("```mermaid\nflowchart TD\n  A[Buy for $5] --> B[Sell for $10]\n```");
   assert.match(html, /Buy for \$5\]/);
   assert.doesNotMatch(html, /\\\$5/);
+});
+
+test("without figures, a plot fence is shown as code", () => {
+  const html = render("```plot\ny = x^2\n```");
+  assert.match(html, /<pre><code class="language-plot">/);
+});
+
+test("with figures, plot and mermaid fences are not shown as code, and other code still is", () => {
+  const figures = (markdown: string) => renderToStaticMarkup(Markdown({ children: markdown, figures: true }));
+  assert.doesNotMatch(figures("```plot\ny = x^2\n```"), /<pre>/);
+  assert.doesNotMatch(figures("```mermaid\nflowchart TD\n  A --> B\n```"), /<pre>/);
+  assert.match(figures("```python\nprint(1)\n```"), /<pre><code class="language-python">/);
+});
+
+test("a graph draws as an SVG figure, with a slider when it has one", () => {
+  const html = renderToStaticMarkup(createElement(PlotFigure, { source: "y = a*x^2\nslider a from -1 to 1\npoint (1, 0)" }));
+  assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="Graph of y = a\*x\^2/);
+  assert.match(html, /<polyline/);
+  assert.match(html, /<circle/);
+  assert.match(html, /type="range"/);
+  assert.match(html, /a = -1/);
+});
+
+test("a graph that does not parse says so instead of drawing", () => {
+  const html = renderToStaticMarkup(createElement(PlotFigure, { source: "y = evaluate(\"1\")" }));
+  assert.doesNotMatch(html, /<svg/);
+  assert.match(html, /couldn&#x27;t be drawn/);
 });

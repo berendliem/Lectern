@@ -20,7 +20,7 @@ export function ShortAnswerQuestion({
   return (
     <div className="flex flex-col gap-3">
       <div className="text-lg text-ink">
-        <Markdown>{prompt}</Markdown>
+        <Markdown figures>{prompt}</Markdown>
       </div>
       <Textarea
         aria-keyshortcuts="Control+Enter Meta+Enter"
