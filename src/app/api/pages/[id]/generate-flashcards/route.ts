@@ -5,7 +5,7 @@ import { jsonError, markStageFailed } from "@/lib/api-utils";
 import { assertSingleParent, generatedCardFilter } from "@/lib/cards";
 import { callLLMJSON } from "@/lib/llm";
 import { FLASHCARDS_SYSTEM_PROMPT, buildFlashcardsUserPrompt } from "@/lib/prompts/flashcards";
-import { flashcardsResponseSchema } from "@/lib/validation";
+import { generatedFlashcardsSchema } from "@/lib/figures";
 import { upsertSearchIndex } from "@/lib/fts";
 
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +24,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
       systemPrompt: FLASHCARDS_SYSTEM_PROMPT,
       userPrompt: buildFlashcardsUserPrompt(page.notes.markdown),
     });
-    const parsed = await flashcardsResponseSchema.parseAsync(raw);
+    const parsed = await generatedFlashcardsSchema.parseAsync(raw);
 
     // Cards the student earned by missing something are kept: generation
     // never recreates them. One transaction, so a failed insert cannot leave
