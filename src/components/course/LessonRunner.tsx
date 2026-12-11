@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { Markdown } from "@/components/Markdown";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Input";
 import { ShortAnswerQuestion } from "@/components/quiz/ShortAnswerQuestion";
@@ -346,7 +347,11 @@ export function LessonRunner({ folderId, topicId, topicTitle }: { folderId: stri
               >
                 <p className="font-medium">{quizResult.isCorrect ? "Correct" : "Not quite"}</p>
                 {!quizResult.isCorrect && <p>Correct answer: {quizResult.correctAnswer}</p>}
-                {quizResult.explanation && <p className="mt-1 text-ink-soft">{quizResult.explanation}</p>}
+                {quizResult.explanation && (
+                  <div className="mt-1 text-ink-soft">
+                    <Markdown figures>{quizResult.explanation}</Markdown>
+                  </div>
+                )}
               </div>
             )}
           </div>

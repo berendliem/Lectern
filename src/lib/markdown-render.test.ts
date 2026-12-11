@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import Loadable from "next/dist/shared/lib/loadable.shared-runtime";
 import { Markdown } from "@/components/Markdown";
+import { PlotFigure } from "@/components/PlotFigure";
 
 const render = (markdown: string) => renderToStaticMarkup(createElement(Markdown, null, markdown));
 
@@ -38,4 +40,36 @@ test("a dollar amount inside fenced code is left exactly as written", () => {
   const html = render("```mermaid\nflowchart TD\n  A[Buy for $5] --> B[Sell for $10]\n```");
   assert.match(html, /Buy for \$5\]/);
   assert.doesNotMatch(html, /\\\$5/);
+});
+
+test("without figures, a plot fence is shown as code", () => {
+  const html = render("```plot\ny = x^2\n```");
+  assert.match(html, /<pre><code class="language-plot">/);
+});
+
+test("with figures, a plot fence draws its graph, a mermaid fence is not code, and other code still is", async () => {
+  // Outside a Next server, next/dynamic is Next's loadable shim: once its
+  // imports are preloaded, a static render draws the graph in place.
+  await Loadable.preloadAll();
+  const figures = (markdown: string) => renderToStaticMarkup(Markdown({ children: markdown, figures: true }));
+  const plot = figures("```plot\ny = x^2\n```");
+  assert.doesNotMatch(plot, /<pre>/);
+  assert.match(plot, /<svg[^>]*aria-label="Graph of y = x\^2, x from -5 to 5"/);
+  assert.doesNotMatch(figures("```mermaid\nflowchart TD\n  A --> B\n```"), /<pre>/);
+  assert.match(figures("```python\nprint(1)\n```"), /<pre><code class="language-python">/);
+});
+
+test("a graph draws as an SVG figure, with a slider when it has one", () => {
+  const html = renderToStaticMarkup(createElement(PlotFigure, { source: "y = a*x^2\nslider a from -1 to 1\npoint (1, 0)" }));
+  assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="Graph of y = a\*x\^2/);
+  assert.match(html, /<polyline/);
+  assert.match(html, /<circle/);
+  assert.match(html, /type="range"/);
+  assert.match(html, /a = -1/);
+});
+
+test("a graph that does not parse says so instead of drawing", () => {
+  const html = renderToStaticMarkup(createElement(PlotFigure, { source: "y = evaluate(\"1\")" }));
+  assert.doesNotMatch(html, /<svg/);
+  assert.match(html, /couldn&#x27;t be drawn/);
 });

@@ -74,7 +74,11 @@ export function StudyDeck({ flashcards }: { flashcards: FlashcardListItem[] }) {
       <div
         role="button"
         tabIndex={0}
-        onClick={() => setFlipped((f) => !f)}
+        // A link or a graph in the card is its own thing: using it, or dragging
+        // the graph's slider, must not also turn the card.
+        onClick={(e) => {
+          if (!(e.target as Element).closest("a, figure")) setFlipped((f) => !f);
+        }}
         aria-pressed={flipped}
         aria-label={flipped ? "Show the prompt" : "Reveal the reference explanation"}
         className={clsx(
@@ -90,9 +94,10 @@ export function StudyDeck({ flashcards }: { flashcards: FlashcardListItem[] }) {
         >
           {flipped ? "Reference explanation" : "Prompt"}
         </span>
-        <span className="text-lg text-ink [&_p]:m-0">
-          <Markdown>{flipped ? card.idealExplanation : card.prompt}</Markdown>
-        </span>
+        {/* Keyed by card, so a graph two cards share starts over on the next one. */}
+        <div key={card.id} className="text-lg text-ink [&_p]:m-0">
+          <Markdown figures>{flipped ? card.idealExplanation : card.prompt}</Markdown>
+        </div>
       </div>
       <div className="flex items-center gap-4 text-sm text-muted">
         <button

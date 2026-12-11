@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { jsonError } from "@/lib/api-utils";
 import { callLLMJSON } from "@/lib/llm";
 import { REWRITE_FLASHCARD_SYSTEM_PROMPT, buildRewriteFlashcardUserPrompt } from "@/lib/prompts/flashcards";
-import { updateFlashcardSchema } from "@/lib/validation";
+import { rewrittenFlashcardSchema } from "@/lib/figures";
 
 // Same cap the other single-page prompts use.
 const MAX_CONTEXT_CHARS = 24_000;
@@ -39,7 +39,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
       systemPrompt: REWRITE_FLASHCARD_SYSTEM_PROMPT,
       userPrompt: buildRewriteFlashcardUserPrompt(card, notes.slice(0, MAX_CONTEXT_CHARS)),
     });
-    const draft = await updateFlashcardSchema.parseAsync(raw);
+    const draft = await rewrittenFlashcardSchema.parseAsync(raw);
     return NextResponse.json({ draft });
   } catch (e) {
     const message =

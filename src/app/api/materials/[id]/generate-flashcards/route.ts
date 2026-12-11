@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { jsonError } from "@/lib/api-utils";
 import { callLLMJSON } from "@/lib/llm";
 import { FLASHCARDS_SYSTEM_PROMPT, buildFlashcardsUserPrompt } from "@/lib/prompts/flashcards";
-import { flashcardsResponseSchema } from "@/lib/validation";
+import { generatedFlashcardsSchema } from "@/lib/figures";
 import { assertSingleParent, generatedCardFilter } from "@/lib/cards";
 
 // A material has no notes step, so its raw text is the source. Cap what goes
@@ -29,7 +29,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
       systemPrompt: FLASHCARDS_SYSTEM_PROMPT,
       userPrompt: buildFlashcardsUserPrompt(material.text.slice(0, MAX_PROMPT_CHARS)),
     });
-    const parsed = await flashcardsResponseSchema.parseAsync(raw);
+    const parsed = await generatedFlashcardsSchema.parseAsync(raw);
 
     // Cards the student earned by missing something are kept: generation
     // never recreates them. One transaction, so a failed insert cannot leave

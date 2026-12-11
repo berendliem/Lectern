@@ -326,6 +326,9 @@ export function ReviewSession({ folderId, pageId }: { folderId?: string; pageId?
         </div>
       </div>
       <FlashcardFlip
+        // Keyed by position too, so a graph starts over on the next card, even
+        // when that is the same card requeued straight after itself.
+        key={`${card.id}:${index}`}
         prompt={card.prompt}
         idealExplanation={card.idealExplanation}
         flipped={flipped}

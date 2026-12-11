@@ -196,7 +196,7 @@ export function FlashcardList({
                 <>
                   <div className="flex items-start justify-between gap-2">
                     <div className="text-sm font-medium text-ink [&_p]:m-0">
-                      <Markdown>{card.prompt}</Markdown>
+                      <Markdown figures>{card.prompt}</Markdown>
                     </div>
                     <span className="flex shrink-0 items-center gap-1.5">
                       {leech && (
@@ -251,7 +251,7 @@ export function FlashcardList({
                   </div>
                   {shown ? (
                     <div className="mt-1 text-sm text-muted [&_p]:m-0">
-                      <Markdown>{card.idealExplanation}</Markdown>
+                      <Markdown figures>{card.idealExplanation}</Markdown>
                     </div>
                   ) : null}
                   <button

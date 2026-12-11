@@ -6,6 +6,7 @@ import { MultipleChoiceQuestion } from "@/components/quiz/MultipleChoiceQuestion
 import { ClozeQuestion } from "@/components/quiz/ClozeQuestion";
 import { MathQuestion } from "@/components/quiz/MathQuestion";
 import { QuizResultsSummary } from "@/components/quiz/QuizResultsSummary";
+import { Markdown } from "@/components/Markdown";
 import { Button } from "@/components/ui/Button";
 import { MASTERY_SCORE, MAX_MASTERY_ATTEMPTS, shouldRequeue } from "@/lib/grading";
 import { keyInputFromEvent, sessionKey } from "@/lib/review-keys";
@@ -220,7 +221,11 @@ export function QuizRunner({ questions }: { questions: QuizQuestionForRunner[] }
               ))}
             </ul>
           )}
-          {feedback.explanation && <p className="mt-1 text-ink-soft">{feedback.explanation}</p>}
+          {feedback.explanation && (
+            <div className="mt-1 text-ink-soft">
+              <Markdown figures>{feedback.explanation}</Markdown>
+            </div>
+          )}
           {requeued && <p className="mt-1 text-ink-soft">You&rsquo;ll see this one again before the end.</p>}
           {!feedback.isCorrect && !requeued && (
             <p className="mt-1 text-ink-soft">
