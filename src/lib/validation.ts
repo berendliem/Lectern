@@ -71,6 +71,12 @@ export const importOnqTopicSchema = z.object({
   moduleTitle: z.string().trim().max(300).default(""),
 });
 
+/** One Voice Memos recording to import. The id is only matched against the server's own list. */
+export const importVoiceMemoSchema = z.object({
+  memoId: z.string().trim().min(1).max(64),
+  folderId: z.string().trim().min(1).max(64),
+});
+
 /**
  * One photographed page on its way to a vision model. The `data:` URL is
  * pattern-matched, not just length-checked: it is pasted straight into an

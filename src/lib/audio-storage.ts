@@ -1,4 +1,5 @@
-import { mkdir, writeFile, unlink } from "node:fs/promises";
+import { constants } from "node:fs";
+import { copyFile, link, mkdir, writeFile, unlink } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 
@@ -53,6 +54,8 @@ const MIME_BY_EXTENSION: Record<string, string> = {
   wav: "audio/wav",
   mp4: "video/mp4",
   mov: "video/quicktime",
+  // Voice Memos' QuickTime audio; played in the audio player, not as video.
+  qta: "video/quicktime",
   mkv: "video/x-matroska",
   avi: "video/x-msvideo",
 };
@@ -67,15 +70,40 @@ export function isVideoExtension(extension: string): boolean {
   return VIDEO_EXTENSIONS.has(extension.toLowerCase());
 }
 
-export async function saveAudioFile(stem: string, buffer: Buffer, extension: string): Promise<string> {
+async function storagePath(stem: string, extension: string): Promise<{ filePath: string; relativePath: string }> {
   await mkdir(AUDIO_DIR, { recursive: true });
   const safeStem = safeSegment(stem, randomUUID());
   const safeExt = safeSegment(extension, "bin").toLowerCase().slice(0, 5);
   const filename = `${safeStem}.${safeExt}`;
   const filePath = path.join(AUDIO_DIR, filename);
   assertInsideAudioDir(filePath);
+  return { filePath, relativePath: path.join("storage", "audio", filename) };
+}
+
+export async function saveAudioFile(stem: string, buffer: Buffer, extension: string): Promise<string> {
+  const { filePath, relativePath } = await storagePath(stem, extension);
   await writeFile(filePath, buffer);
-  return path.join("storage", "audio", filename);
+  return relativePath;
+}
+
+/**
+ * Copies a file into storage without reading it into memory. Never overwrites:
+ * an existing file under this stem throws EEXIST, which is how a caller whose
+ * stem names the source tells "already copied" from a fresh copy.
+ */
+export async function copyAudioFile(source: string, stem: string, extension: string): Promise<string> {
+  const { filePath, relativePath } = await storagePath(stem, extension);
+  // Copied under a name of its own, then linked into place: the stored name
+  // only ever appears whole, and a failed copy only cleans up after itself.
+  const partial = `${filePath}.${randomUUID()}.part`;
+  try {
+    // FICLONE: on APFS the copy shares the source's blocks, so a 200 MB lecture costs no extra disk.
+    await copyFile(source, partial, constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE);
+    await link(partial, filePath);
+  } finally {
+    await unlink(partial).catch(() => undefined);
+  }
+  return relativePath;
 }
 
 export async function deleteAudioFile(relativePath: string | null): Promise<void> {
