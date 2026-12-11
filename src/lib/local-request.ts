@@ -12,3 +12,11 @@ export function isLocalRequest(host: string | null, secFetchSite: string | null)
   const hostname = bracketed ? bracketed[1] : host.replace(/:\d+$/, "");
   return LOOPBACK.has(hostname.toLowerCase());
 }
+
+/**
+ * Stricter, for GETs that cost something: only this app's own pages, a typed
+ * URL, or a non-browser client. A page on another localhost port is same-site.
+ */
+export function isSameOriginFetch(secFetchSite: string | null): boolean {
+  return !secFetchSite || secFetchSite === "same-origin" || secFetchSite === "none";
+}

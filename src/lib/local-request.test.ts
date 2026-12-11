@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isLocalRequest } from "./local-request.ts";
+import { isLocalRequest, isSameOriginFetch } from "./local-request.ts";
 
 test("accepts the loopback hosts, with or without a port", () => {
   assert.equal(isLocalRequest("localhost:3100", null), true);
@@ -20,4 +20,12 @@ test("a cross-site browser request is rejected even when it names localhost", ()
   assert.equal(isLocalRequest("localhost", "cross-site"), false);
   assert.equal(isLocalRequest("localhost", "same-origin"), true);
   assert.equal(isLocalRequest("localhost", "none"), true);
+});
+
+test("a page on another localhost port is same-site, not same-origin", () => {
+  assert.equal(isSameOriginFetch("same-site"), false);
+  assert.equal(isSameOriginFetch("cross-site"), false);
+  assert.equal(isSameOriginFetch("same-origin"), true);
+  assert.equal(isSameOriginFetch("none"), true);
+  assert.equal(isSameOriginFetch(null), true);
 });

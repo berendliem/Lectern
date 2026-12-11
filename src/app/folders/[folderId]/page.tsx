@@ -21,6 +21,7 @@ import { FolderHeader } from "@/components/dashboard/FolderHeader";
 import { PageTabs } from "@/components/page-detail/PageTabs";
 import { MaterialUploadButton } from "@/components/dashboard/MaterialUploadButton";
 import { OnqImportButton } from "@/components/dashboard/OnqImportButton";
+import { VoiceMemoImportButton } from "@/components/dashboard/VoiceMemoImportButton";
 import { MaterialList } from "@/components/dashboard/MaterialList";
 import { CourseChat } from "@/components/ask/CourseChat";
 import { CourseDropZone } from "@/components/dashboard/CourseDropZone";
@@ -188,7 +189,8 @@ export default async function FolderPage({
               label: `Lectures (${pages.length})`,
               content: (
                 <div className="flex flex-col gap-4">
-                  <div className="flex justify-end gap-2">
+                  <div className="flex items-start justify-end gap-2">
+                    <VoiceMemoImportButton folderId={folder.id} />
                     <TranscriptImportButton folderId={folder.id} />
                     <ImportButton folderId={folder.id} />
                   </div>
