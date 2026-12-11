@@ -26,7 +26,7 @@ async function readMemos(): Promise<{ memos: VoiceMemo[] } | { error: NextRespon
   }
 }
 
-/** Recent recordings, each with the lecture it was imported as, if any. */
+/** Every recording, newest first, each with the lecture it was imported as, if any. */
 export async function GET(req: NextRequest) {
   // Each call clones the database and runs sqlite3, so unlike other GETs a
   // page on another localhost port (same-site) may not set one off.
@@ -76,18 +76,20 @@ export async function POST(req: NextRequest) {
   });
   if (existing) return jsonError(`Already imported as “${existing.title}”.`, 409);
 
+  const notDownloaded = () =>
+    jsonError("This recording isn't on this Mac yet. Play it once in Voice Memos so iCloud downloads it.", 409);
   let source: { file: string; size: number };
   try {
     source = await resolveRecording(memo.fileName);
   } catch (e) {
     const code = (e as NodeJS.ErrnoException).code;
-    if (code === "ENOENT") {
-      return jsonError("This recording isn't on this Mac yet. Play it once in Voice Memos so iCloud downloads it.", 409);
-    }
+    if (code === "ENOENT") return notDownloaded();
     if (!code) return jsonError("That recording's file is not inside the Voice Memos folder.", 422);
     const failure = voiceMemosFailure(e);
     return jsonError(failure.error, failure.status);
   }
+  // A half-synced recording can exist as an empty file.
+  if (source.size === 0) return notDownloaded();
   if (source.size > MAX_RECORDING_BYTES) {
     return jsonError(
       `This recording is over ${MAX_RECORDING_BYTES / 2 ** 20} MB, the most Lectern takes in one file. Trim it in Voice Memos, then import it again.`,
@@ -99,7 +101,10 @@ export async function POST(req: NextRequest) {
   try {
     audioFilePath = await copyAudioFile(source.file, memoAudioStem(memo.id), path.extname(memo.fileName).slice(1));
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "EEXIST") {
+    const code = (e as NodeJS.ErrnoException).code;
+    // Deleted or evicted since it was resolved above: not a missing Voice Memos library.
+    if (code === "ENOENT") return jsonError("That recording is no longer in Voice Memos.", 404);
+    if (code !== "EEXIST") {
       const failure = voiceMemosFailure(e);
       return jsonError(failure.error, failure.status);
     }

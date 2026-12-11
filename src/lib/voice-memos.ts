@@ -54,7 +54,7 @@ function cleanTitle(title: string): string {
 }
 
 /**
- * Rows that can't be imported are dropped one at a time: no audio yet, in
+ * Rows that can't be imported are dropped one at a time: no file name yet, in
  * Recently Deleted, a path that isn't a plain file name, or a date or length
  * that isn't a sane number.
  */

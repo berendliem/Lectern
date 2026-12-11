@@ -92,6 +92,13 @@ export function VoiceMemoImportButton({ folderId }: { folderId: string }) {
       await run(
         { key: `page:${page.id}:transcribe`, label: `Transcribing ${page.title}…`, href: `/pages/${page.id}` },
         async () => {
+          // While it waited its turn, the lecture may have been started from its
+          // own page; transcribing again would reset its cleaned transcript and chapters.
+          const current = (await fetch(`/api/pages/${page.id}`)
+            .then((res) => res.json())
+            .catch(() => ({}))) as { page?: { status: string } };
+          if (!current.page) throw new Error("Could not check this lecture before transcribing it.");
+          if (current.page.status !== "DRAFT") return;
           const transcribed = await transcribePage(page.id);
           if (!transcribed.ok) throw new Error(transcribed.error);
         }
