@@ -19,6 +19,9 @@ jobs:
       # client at module load, and migrate deploy proves the migrations apply
       # cleanly to an empty file.
       DATABASE_URL: file:./prisma/ci.db
+      # onnxruntime-node's postinstall otherwise downloads a CUDA build from GitHub
+      # releases, and a 404 there fails npm ci. The CPU binaries ship in the package.
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
